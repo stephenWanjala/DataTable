@@ -63,9 +63,14 @@ jobs:
 
       - name: Resolve version
         shell: bash
+        # Passed through env, never interpolated into the script, so they can't inject shell.
+        env:
+          IN_VERSION: ${{ inputs.version }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          version="${{ inputs.version }}"
-          [ -n "$version" ] || version="${{ github.event.release.tag_name }}"
+          version="${IN_VERSION:-$TAG}"
+          # First line only: a newline would let the value set extra variables in GITHUB_ENV.
+          version="${version%%$'\n'*}"
           version="${version#v}"
           [ -n "$version" ] || version="1.0.0"
           echo "DEMO_VERSION=$version" >> "$GITHUB_ENV"
@@ -89,6 +94,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT_PATTERNS: ${{ matrix.artifacts }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
           files=()
           while IFS= read -r pattern; do
@@ -103,4 +109,4 @@ jobs:
             exit 1
           fi
           printf 'Uploading %s\n' "${files[@]}"
-          gh release upload "${{ github.event.release.tag_name }}" "${files[@]}" --clobber
+          gh release upload "$TAG" "${files[@]}" --clobber
