@@ -109,4 +109,4 @@ jobs:
             exit 1
           fi
           printf 'Uploading %s\n' "${files[@]}"
-          gh release upload "$TAG" "${files[@]}" --clobber
+          gh release upload --clobber -- "$TAG" "${files[@]}"
